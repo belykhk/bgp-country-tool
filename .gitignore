@@ -2,4 +2,6 @@
 .env
 output
 bgp-generator.tar
+bgp-generator.tar.bak
 bird.tar
+__pycache__

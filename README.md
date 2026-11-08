@@ -94,6 +94,23 @@ Run both services:
 docker compose up --build
 ```
 
+## Build for MikroTik RouterOS
+
+RouterOS imports images from tar files, but only with uncompressed layers and OCI
+media types. A plain `docker save` from current Docker produces compressed layers, so
+build with buildx instead (works the same in PowerShell and bash):
+
+```bash
+docker buildx build --platform linux/amd64 --target generator --output "type=docker,dest=bgp-generator.tar,compression=uncompressed,force-compression=true,oci-mediatypes=true" .
+docker buildx build --platform linux/amd64 --target bird --output "type=docker,dest=bird.tar,compression=uncompressed,force-compression=true,oci-mediatypes=true" .
+```
+
+`linux/amd64` is for CHR; use `linux/arm64` or `linux/arm/v7` for ARM devices.
+
+Upload the `.tar` to the router and add it with `/container add file=bgp-generator.tar ...`.
+Each image needs roughly its tar size of free space in both the container `tmpdir` and
+`root-dir`.
+
 ## Run generator locally (without Docker)
 
 ```bash

@@ -19,7 +19,7 @@ from ipaddress import ip_network
 
 import requests
 from dotenv import load_dotenv
-from netaddr import cidr_merge
+from netaddr import IPNetwork, IPSet, cidr_merge
 
 load_dotenv()
 
@@ -58,21 +58,12 @@ def netmaskcidr(num_hosts):
 
 
 def updatesubnet(networks, subnets_to_remove, subnets_to_add):
-    networks = cidr_merge(networks)
-    returnnetworks = set()
-    for network in networks:
-        if subnets_to_remove:
-            for subnet in subnets_to_remove:
-                if ip_network(subnet, strict=False).overlaps(ip_network(network, strict=False)):
-                    resultnets = list(
-                        ip_network(network, strict=False).address_exclude(ip_network(subnet, strict=False))
-                    )
-                    for net in resultnets:
-                        returnnetworks.add(str(net))
-                else:
-                    returnnetworks.add(network)
-        else:
-            returnnetworks.add(network)
+    # Subtract all excluded subnets at once; each exclude must be applied to the
+    # result of the previous ones, not to the original network independently.
+    remaining = IPSet(cidr_merge(networks)) - IPSet(
+        IPNetwork(subnet).cidr for subnet in subnets_to_remove
+    )
+    returnnetworks = {str(net) for net in remaining.iter_cidrs()}
     for subnet in subnets_to_add:
         returnnetworks.add(subnet)
     # Correct data in case some registrars have wrong info about network
