@@ -51,11 +51,14 @@ Copy-Item .env.ref .env
 - `COUNTRIES`: JSON array of country codes, e.g. `["RU"]` (full list below)
 - `ENABLEIPV4`: `True` / `False`
 - `APPENDIPV4`: JSON array of prefixes to force-add
-- `EXCLUDEIPV4`: JSON array of prefixes to remove
+- `EXCLUDEIPV4`: JSON array of prefixes to remove. Entries can be plain prefix
+  strings or objects with a `Prefix` and optional `Comment`, for example:
+  `[{"Prefix":"127.0.0.1/32","Comment":"Loopback"}]`
 - `OUTPUTFILEIPV4`: path inside container (default: `/mount/output_ipv4.txt`)
 - `ENABLEIPV6`: `True` / `False`
 - `APPENDIPV6`: JSON array of prefixes to force-add
-- `EXCLUDEIPV6`: JSON array of prefixes to remove
+- `EXCLUDEIPV6`: JSON array of prefixes to remove, with the same string or
+  `Prefix`/`Comment` object formats as `EXCLUDEIPV4`
 - `OUTPUTFILEIPV6`: path inside container (default: `/mount/output_ipv6.txt`)
 - `OUTPUTFORMAT`: output line template, e.g. `route {0} reject;`
 

@@ -23,15 +23,24 @@ from netaddr import IPNetwork, IPSet, cidr_merge
 
 load_dotenv()
 
+
+def parse_excluded_prefixes(value):
+    entries = json.loads(value)
+    return [
+        entry["Prefix"] if isinstance(entry, dict) else entry
+        for entry in entries
+    ]
+
+
 SOURCE_CONFIG = {
     "source": json.loads(os.getenv("SOURCESURLS")),
     "countries": json.loads(os.getenv("COUNTRIES")),
     "enable_ipv4": os.getenv("ENABLEIPV4") == "True",
     "append_ipv4": json.loads(os.getenv("APPENDIPV4")),
-    "exclude_ipv4": json.loads(os.getenv("EXCLUDEIPV4")),
+    "exclude_ipv4": parse_excluded_prefixes(os.getenv("EXCLUDEIPV4")),
     "enable_ipv6": os.getenv("ENABLEIPV6") == "True",
     "append_ipv6": json.loads(os.getenv("APPENDIPV6")),
-    "exclude_ipv6": json.loads(os.getenv("EXCLUDEIPV6")),
+    "exclude_ipv6": parse_excluded_prefixes(os.getenv("EXCLUDEIPV6")),
 }
 
 OUTPUT_CONFIG = {
